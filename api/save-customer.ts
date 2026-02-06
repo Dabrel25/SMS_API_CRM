@@ -1,5 +1,7 @@
 import {createClient} from '@supabase/supabase-js';
 import formidable from 'formidable';
+import { sendSMS, createWelcomeMessage, formatPhoneNumber } from '../utils/sms';
+
 
 const supabaseUrl = process.env.SUPABASE_URL!;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
@@ -61,6 +63,16 @@ export default async function handler (req: any, res: any) {
             if (error) throw error;
 
             console.log('Successfully stored:', data);
+
+            const welcomeMessage = createWelcomeMessage(fullName.first, service);
+
+            try {
+                await sendSMS(phoneNumber, welcomeMessage)
+                console.log('SMS sent successfully to:', phoneNumber);
+
+            } catch (smsError) {
+                console.error('SMS sending error:', smsError);
+            }
 
             return res.status(200).json({
                 success: true,
